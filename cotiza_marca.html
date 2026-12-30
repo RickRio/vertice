@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de combos mensuales</title>
+<meta name="claude:search" content="Calculadora de presupuesto mensual para servicios de identidad visual, redes sociales, video, página web y microapps. Se elige un combo, se ajustan tarifas y extras, y se descarga la cotización en PDF.">
+<style>
+:root{color-scheme:dark;--bg:#0c0c0c;--card:#181816;--ink:#f7f6f0;--mut:#b3b0a2;--line:#37352a;--acc:#ffd400;--fill:#ffd400;--soft:#2a2506;--warn:#ffab4a}
+:root[data-modo=claro]{color-scheme:light;--bg:#fffdf2;--card:#fff;--ink:#111;--mut:#5a574b;--line:#e5deba;--acc:#111;--soft:#fff0a6;--warn:#8a4b00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:28px 16px 48px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px}h2{font-size:19px;margin:32px 0 12px}
+p{margin:4px 0}.mut{color:var(--mut);font-size:13px}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%}
+input,select{width:100%}button{cursor:pointer}
+label{display:block;font-size:13px;color:var(--mut)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<style>
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1::after{content:"";display:block;width:72px;height:6px;background:var(--fill);border-radius:3px;margin-top:10px}
+#modo{width:42px;height:42px;padding:9px;flex:none;border-radius:50%;background:var(--fill);border-color:var(--fill);color:#111}
+#modo svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#modo .luna,:root[data-modo=claro] #modo .sol{display:none}:root[data-modo=claro] #modo .luna{display:block}
+</style>
+<div class="top"><h1>Arme el plan mensual de su marca</h1>
+<button id="modo" type="button"><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
+<p class="mut">Identidad visual, redes, video, web y microapps para negocios de Loja. Valores en USD.</p>
+
+<style>
+.combos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.combo{text-align:left;padding:14px;border-radius:14px;display:flex;flex-direction:column;gap:6px}
+.combo[aria-pressed=true]{border:2px solid var(--acc);background:var(--soft);padding:13px}
+.combo b{font-size:16px}.combo .pr{margin-top:auto;font-size:20px;font-weight:700;color:var(--acc)}
+.combo .pr.no{color:var(--warn);font-size:14px}
+</style>
+<h2>1. Elija un combo</h2>
+<div class="combos" id="combos"></div>
+
+<style>
+.adics{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.adic{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:14px;text-align:left;cursor:pointer}
+.adic[aria-pressed=true]{border:2px solid var(--acc);background:var(--soft);padding:13px}
+.adic b{font-size:15px}
+.adic .pr{margin-top:auto;font-size:18px;font-weight:700;color:var(--acc)}
+.adic .pr small{font-size:12px;font-weight:400;color:var(--mut)}
+.adic .desc{font-size:12.5px;color:var(--mut);line-height:1.4}
+.adic .tag{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+</style>
+<h2>2. Servicios adicionales (opcional)</h2>
+<p class="mut">Puede sumar estos servicios aunque ya haya elegido un combo arriba. Toque para activar o desactivar.</p>
+<div class="adics" id="adics"></div>
+
+<style>
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.row span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pay{background:var(--soft);border:1px solid var(--acc);border-radius:12px;padding:12px 14px;margin:10px 0}
+.pay .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:700}
+.pay .val{font-size:34px;font-weight:800;color:var(--acc);line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums}
+.pay .val small{font-size:13px;font-weight:400;color:var(--mut)}
+.pay .iva{font-size:12px;color:var(--mut);margin-top:2px}
+.pay .sub{font-size:12px;color:var(--mut);margin-top:4px}
+.pay.recur{background:var(--card);border-color:var(--line)}
+.pay.recur .val{color:var(--ink)}
+.warn{color:var(--warn);font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns .main{background:var(--fill);border-color:var(--fill);color:#111;font-weight:700}
+</style>
+<h2>3. Ajuste y revise</h2>
+<div class="two">
+<div class="box">
+<div class="grid">
+<label>Su agencia o nombre<input id="agencia"></label>
+<label>Negocio del cliente<input id="cliente"></label>
+<label>Diseños extra al mes<input id="xart" type="number" min="0" value="0"></label>
+<label>Videos extra al mes<input id="xvid" type="number" min="0" value="0"></label>
+<label>Descuento %<input id="desc" type="number" min="0" max="100" value="0"></label>
+<label>IVA % (0 si no lo cobra)<input id="iva" type="number" min="0" value="15"></label>
+<label>Pauta publicitaria al mes (opcional)<input id="pauta" type="number" min="0" value="0"></label>
+</div>
+<p class="mut">La pauta es el dinero para anuncios en Meta o TikTok. Se muestra aparte y no lleva descuento ni IVA en este cálculo.</p>
+</div>
+<div class="box" aria-live="polite">
+<b id="rtitle"></b>
+<div id="lines"></div>
+<div class="pay" id="payFirst">
+  <div class="lbl">Primer pago</div>
+  <div class="val" id="valFirst"></div>
+  <div class="iva" id="ivaFirst"></div>
+  <div class="sub" id="subFirst"></div>
+</div>
+<div class="pay recur" id="payRecur">
+  <div class="lbl">Mensual desde el mes 2</div>
+  <div class="val" id="valRecur"></div>
+  <div class="iva" id="ivaRecur"></div>
+  <div class="sub" id="subRecur"></div>
+</div>
+<p class="warn" id="missing"></p>
+<div class="btns"><button class="main" id="pdf" hidden>Descargar PDF</button><button id="copy">Copiar cotización</button><button id="reset">Reiniciar</button></div>
+<p class="mut" id="msg"></p>
+</div>
+</div>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const TAR=[
+["p1","Plan Solo diseños (mes)","100"],
+["p2","Plan Diseños + 1 video (mes)","180"],
+["p3","Plan Diseños + 4 videos (mes)","300"],
+["webc","Crear página web (pago único)","300"],
+["webg","Manejo de página web (mes)","70"],
+["appc","Crear microapp (pago único)","200"],
+["appm","Mantenimiento de microapp (mes)","0"],
+["uart","Cada diseño extra","15"],
+["uvid","Cada video extra","30"]];
+const PLANES={p1:["Solo diseños","8 diseños al mes, publicación en redes y calendario"],p2:["Diseños + 1 video","8 diseños, 1 video corto, publicación y calendario"],p3:["Diseños + 4 videos","12 diseños, 4 videos cortos, publicación y calendario"]};
+const COMBOS=[
+{id:"c1",n:"Presencia",d:PLANES.p1[1],base:"p1"},
+{id:"c2",n:"Impulso",d:PLANES.p2[1],base:"p2"},
+{id:"c3",n:"Video activo",d:PLANES.p3[1],base:"p3"}];
+
+const ADICS=[
+{id:"webn",key:"webc",t:"Nueva página web",tipo:"once",desc:"Diseñamos y publicamos su página web desde cero: dominio, hosting, diseño a medida, formulario de contacto y versión móvil. Pago único. Incluye 6 meses de mantenimiento gratis; luego $70/mes."},
+{id:"webm",key:"webg",t:"Manejo de web existente",tipo:"mes",desc:"Su empresa ya tiene página web y nosotros nos encargamos de actualizarla: cambios de contenido, imágenes, productos, copias de seguridad y soporte técnico. $70 al mes. No incluye rediseño."},
+{id:"appn",key:"appc",t:"Nueva microapp",tipo:"once",desc:"Aplicación pequeña a medida (cotizador, catálogo, agenda de citas, formulario interno, etc.). Se instala en el celular o se usa desde el navegador. Pago único desde $200, según funciones. Mantenimiento opcional aparte."}];
+
+const FIELDS=["agencia","cliente","xart","xvid","desc","iva","pauta",...TAR.map(t=>t[0])];
+let sel="c2";
+let adicsOn=new Set();
+
+// Inputs ocultos de tarifas
+const tarWrap=document.createElement("div");
+tarWrap.style.display="none";
+TAR.forEach(t=>{
+  const inp=document.createElement("input");
+  inp.id=t[0]; inp.type="number"; inp.value=t[2];
+  tarWrap.appendChild(inp);
+});
+document.body.appendChild(tarWrap);
+
+const money=n=>"$"+n.toLocaleString("es-EC",{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=i=>{const el=$(i);if(!el)return 0;return Math.max(0,parseFloat(el.value)||0)};
+const price=k=>{const el=$(k);if(!el)return null;if(el.value==="")return null;return Math.max(0,parseFloat(el.value)||0)};
+
+function calc(c){
+  const lines=[],miss=[];let sum=0;
+  const priceStrict=k=>{const el=$(k);if(!el)return null;if(el.value===""){miss.push(TAR.find(t=>t[0]===k)[1]);return null}return num(k)};
+  const add=(label,v)=>{lines.push([label,v]);if(v!==null)sum+=v};
+  const b=c.base;
+  if(b)add("Contenido: "+PLANES[b][0],priceStrict(b));
+  return{lines,miss,sum,b}
+}
+
+function result(){
+  const c=COMBOS.find(x=>x.id===sel),r=calc(c);
+
+  // Extras de diseño/video
+  [["xart","uart","Diseños extra"],["xvid","uvid","Videos extra"]].forEach(([q,u,l])=>{const n=num(q);if(!n)return;
+    const el=$(u);
+    if(!el||el.value===""){r.miss.push(TAR.find(t=>t[0]===u)[1]);r.lines.push([l+" × "+n,null])}else{const v=n*num(u);r.sum+=v;r.lines.push([l+" × "+n,v])}});
+
+  // Servicios adicionales activos
+  let onceTotal=0; // suma de pagos únicos (sin IVA)
+  ADICS.forEach(a=>{
+    if(!adicsOn.has(a.id))return;
+    const v=price(a.key);
+    if(a.tipo==="once"){
+      r.lines.push([a.t+" (pago único)",v]);
+      if(v!==null)onceTotal+=v;
+    }else{
+      r.lines.push([a.t,v]);
+      if(v!==null)r.sum+=v;
+    }
+  });
+
+  // Descuento e IVA
+  const d=Math.min(100,num("desc"))/100,i=num("iva")/100;
+  const dis=r.sum*d,tax=(r.sum-dis)*i;
+  if(dis)r.lines.push(["Descuento",-dis]);
+  if(tax)r.lines.push(["IVA "+num("iva")+"%",tax]);
+
+  // Mensual recurrente (combo + extras mensuales + manejo web), sin IVA
+  r.subtotalSinIva=r.sum;
+  r.total=r.sum-dis+tax;              // mensual con IVA (sin pagos únicos)
+  r.onceTotal=onceTotal;              // pagos únicos sin IVA
+  r.firstSinIva=r.subtotalSinIva+onceTotal;
+  r.firstConIva=r.total+onceTotal*(1+i);
+  r.pauta=num("pauta");
+  r.c=c;
+  r.webNueva=adicsOn.has("webn");
+  return r
+}
+
+function renderAdics(){
+  $("adics").innerHTML=ADICS.map(a=>{
+    const on=adicsOn.has(a.id);
+    const v=price(a.key);
+    const precio=a.tipo==="once"?money(v===null?0:v)+'<small> pago único</small>':money(v===null?0:v)+'<small> /mes</small>';
+    return`<button class="adic" type="button" data-adi="${a.id}" aria-pressed="${on}">
+      <span class="tag">${a.tipo==="once"?"Pago único":"Mensual"}</span>
+      <b>${a.t}</b>
+      <span class="desc">${a.desc}</span>
+      <span class="pr">${precio}</span>
+    </button>`;
+  }).join("");
+}
+
+function render(){
+  $("combos").innerHTML=COMBOS.map(c=>{const r=calc(c);return`<button class="combo" data-id="${c.id}" aria-pressed="${c.id===sel}"><b>${c.n}</b><span class="mut">${c.d}</span>${r.miss.length?'<span class="pr no">Falta tarifa</span>':`<span class="pr">${money(r.sum)}<small class="mut"> /mes sin IVA</small></span>`}</button>`}).join("");
+  renderAdics();
+
+  const c=COMBOS.find(x=>x.id===sel);
+  const r=result(),ok=!r.miss.length;
+  $("rtitle").textContent="Combo "+c.n+(adicsOn.size?" + adicionales":"");
+  $("lines").innerHTML=r.lines.map(([l,v])=>`<div class="row"><span>${l}</span><span>${v===null?"Por definir":money(v)}</span></div>`).join("")+(r.pauta?`<div class="row"><span>Pauta (aparte)</span><span>${money(r.pauta)}</span></div>`:"");
+
+  if(ok){
+    // Primer pago: grande SIN IVA, pequeño con IVA (sin capitalizar)
+    $("valFirst").innerHTML=`${money(r.firstSinIva)} <small>sin IVA</small>`;
+    $("ivaFirst").textContent=`con IVA: ${money(r.firstConIva)}`;
+    $("subFirst").textContent=r.onceTotal>0?`incluye ${money(r.onceTotal)} de pago único`:"";
+    // Mensual desde el mes 2: grande SIN IVA, pequeño con IVA (sin capitalizar)
+    $("valRecur").innerHTML=`${money(r.subtotalSinIva)} <small>/mes sin IVA</small>`;
+    $("ivaRecur").textContent=`con IVA: ${money(r.total)} /mes`;
+    $("subRecur").textContent="";
+  }else{
+    $("valFirst").textContent="—";
+    $("ivaFirst").textContent="";
+    $("subFirst").textContent="";
+    $("valRecur").textContent="—";
+    $("ivaRecur").textContent="";
+    $("subRecur").textContent="";
+  }
+
+  $("missing").textContent=ok?"":"Complete en sus tarifas: "+r.miss.join(", ")+".";
+  $("pdf").disabled=$("copy").disabled=!ok;
+  try{localStorage.setItem("combos",JSON.stringify(state()))}catch(e){}
+}
+
+const state=()=>({sel,adics:[...adicsOn],v:Object.fromEntries(FIELDS.map(f=>[f,$(f).value]))});
+
+function quote(){
+  const r=result();
+  return["COTIZACIÓN MENSUAL",$("agencia").value,$("cliente").value&&"Para: "+$("cliente").value,"Fecha: "+new Date().toLocaleDateString("es-EC"),"","Combo "+r.c.n,r.b?"Incluye: "+PLANES[r.b][1]:r.c.d,"",...r.lines.map(([l,v])=>l+": "+money(v)),"","PRIMER PAGO (sin IVA): "+money(r.firstSinIva),"  con IVA: "+money(r.firstConIva),r.onceTotal>0?"  incluye pago único: "+money(r.onceTotal):"","","MENSUAL DESDE EL MES 2 (sin IVA): "+money(r.subtotalSinIva),"  con IVA: "+money(r.total),r.webNueva?"Mantenimiento web gratis 6 meses; luego $70/mes adicional.":"",r.pauta?"Pauta publicitaria aparte: "+money(r.pauta):""].filter((x,i,a)=>x!==""&&x!==undefined||a[i-1]!=="")
+}
+
+document.addEventListener("input",render);
+document.addEventListener("change",render);
+$("combos").onclick=e=>{const b=e.target.closest("[data-id]");if(b){sel=b.dataset.id;render()}};
+$("adics").onclick=e=>{const b=e.target.closest("[data-adi]");if(b){const id=b.dataset.adi;if(adicsOn.has(id))adicsOn.delete(id);else adicsOn.add(id);render()}};
+$("copy").onclick=()=>navigator.clipboard.writeText(quote().join("\n")).then(()=>$("msg").textContent="Cotización copiada.",()=>$("msg").textContent="No se pudo copiar en este navegador.");
+$("reset").onclick=()=>{TAR.forEach(t=>$(t[0]).value=t[2]);["xart","xvid","desc","pauta"].forEach(i=>$(i).value=0);$("iva").value=15;$("agencia").value=$("cliente").value="";sel="c2";adicsOn.clear();render()};
+
+if(window.jspdf){
+  $("pdf").hidden=false;
+  $("pdf").onclick=()=>{
+    const doc=new jspdf.jsPDF();let y=20;doc.setFontSize(12);
+    quote().forEach(t=>doc.splitTextToSize(t,170).forEach(s=>{if(y>280){doc.addPage();y=20}doc.text(s,20,y);y+=7}));
+    const blob=doc.output("blob");
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url; a.download="cotizacion.pdf"; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+}
+
+function modo(m){
+  document.documentElement.dataset.modo=m;
+  const t=m==="claro"?"Cambiar a modo oscuro":"Cambiar a modo claro";
+  $("modo").setAttribute("aria-label",t);$("modo").title=t;
+  try{localStorage.setItem("modo",m)}catch(e){}
+}
+let guardado;try{guardado=localStorage.getItem("modo")}catch(e){}
+modo(guardado==="claro"?"claro":"oscuro");
+$("modo").onclick=()=>modo(document.documentElement.dataset.modo==="claro"?"oscuro":"claro");
+
+function start(s){
+  if(window.claude?.hot){
+    if(!s||!s.v){try{s=JSON.parse(localStorage.getItem("combos"))}catch(e){}}
+    if(s&&s.v){sel=s.sel||sel;if(Array.isArray(s.adics))adicsOn=new Set(s.adics);FIELDS.forEach(f=>{if(f in s.v)$(f).value=s.v[f]})}
+  }
+  render();
+}
+window.claude?.hot?.snapshot?.(state);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+</script>
+</body>
+</html>
